@@ -3,6 +3,8 @@ globalThis.StudioAudio = (() => {
   let ctx, gain, active = [], capture = null;
   let workletReady;
   let monitorLevel = 0;
+  let inputLevel = 1;
+  let inputLease = null;
   async function resume(){
     if(ctx.state==='running')return ctx;
     let timeout;
@@ -29,8 +31,53 @@ globalThis.StudioAudio = (() => {
   }
   function volume(v){ if(gain) gain.gain.setTargetAtTime(v,ctx.currentTime,.015); }
   function monitorVolume(level){
-    monitorLevel = Number.isFinite(level) ? Math.max(0, Math.min(1, level)) : 0;
+    monitorLevel = Number.isFinite(level) ? Math.max(0, Math.min(2, level)) : 0;
     if(capture) capture.monitor.gain.setTargetAtTime(monitorLevel, ctx.currentTime, .008);
+  }
+  function inputGain(level){
+    inputLevel = [1, 2, 4].includes(level) ? level : 1;
+    if(capture) capture.preamp.gain.setTargetAtTime(inputLevel, ctx.currentTime, .012);
+  }
+  async function requestInput(audio, signal){
+    const cancelled = () => new DOMException('已取消', 'AbortError');
+    if(signal?.aborted) throw cancelled();
+    if(inputLease) throw Error('麦克风正在使用中，请先结束当前试麦或录唱。');
+    const stream = await navigator.mediaDevices.getUserMedia({audio, video:false});
+    if(signal?.aborted || inputLease){
+      for(const track of stream.getTracks()) track.stop();
+      if(signal?.aborted) throw cancelled();
+      throw Error('麦克风正在使用中，请先结束当前试麦或录唱。');
+    }
+    const lease = {stream, signal, onAbort:() => releaseInput(stream)};
+    inputLease = lease;
+    signal?.addEventListener('abort', lease.onAbort, {once:true});
+    // Select duplex after permission: on iOS the input/output route can
+    // change when the capture track opens (WebKit issue 282939).
+    try{
+      const session = navigator.audioSession;
+      if(typeof session?.type === 'string' && session.type !== 'play-and-record'){
+        const previous = session.type;
+        session.type = 'play-and-record';
+        lease.session = session;
+        lease.previous = previous;
+      }
+    }catch{} // Browsers can manage routing entirely at the system level.
+    return stream;
+  }
+  function releaseInput(stream){
+    if(!stream) return;
+    if(capture?.stream === stream) disconnectCapture(capture);
+    for(const track of stream.getTracks()){track.onended=null;track.stop();}
+    const lease = inputLease;
+    if(lease?.stream !== stream) return;
+    inputLease = null;
+    lease.signal?.removeEventListener('abort', lease.onAbort);
+    try{
+      if(lease.session?.type === 'play-and-record'){
+        try{ if(lease.previous === 'auto') lease.session.type = 'playback'; }
+        finally{ lease.session.type = lease.previous; }
+      }
+    }catch{}
   }
   function play(audio,when,start,end,level=1,direct=false){
     if(!audio||end<=start||start>=audio.duration)return;
@@ -69,6 +116,8 @@ globalThis.StudioAudio = (() => {
     }
   }registerProcessor('s1-mic-capture',MicCapture);`;
   async function attach(stream,onChunk,onLost,signal){
+    if(ctx.state !== 'running') await resume();
+    if(signal?.aborted) throw new DOMException('已取消','AbortError');
     const input=ctx.createMediaStreamSource(stream);
     let node;
     if(ctx.audioWorklet){
@@ -87,24 +136,29 @@ globalThis.StudioAudio = (() => {
       node=ctx.createScriptProcessor(1024,1,1);
       node.onaudioprocess=e=>onChunk(e.playbackTime-e.outputBuffer.duration,new Float32Array(e.inputBuffer.getChannelData(0)));
     }
-    const silent=ctx.createGain();silent.gain.value=0;input.connect(node);node.connect(silent);silent.connect(ctx.destination);
-    // Monitor the dry microphone directly. The capture processor and backing
-    // fader have separate paths so neither changes what is recorded or scored.
+    const preamp=ctx.createGain();preamp.gain.value=inputLevel;
+    input.connect(preamp);
+    const silent=ctx.createGain();silent.gain.value=0;preamp.connect(node);node.connect(silent);silent.connect(ctx.destination);
+    // The test, recording and monitor share the selected input gain. The
+    // monitor and accompaniment faders remain outside the scoring path.
     const monitor = ctx.createGain();
     monitor.gain.value = monitorLevel;
-    input.connect(monitor);
+    preamp.connect(monitor);
     monitor.connect(ctx.destination);
     stream.getAudioTracks()[0].onended=onLost;
-    const attached={stream,node,input,silent,monitor};
+    const attached={stream,node,input,preamp,silent,monitor};
     capture=attached;
     return attached;
   }
-  function detach(c=capture){
-    if(!c)return;
-    for(const tr of c.stream.getTracks()){tr.onended=null;tr.stop();}
+  function disconnectCapture(c){
     if(c.node.port)c.node.port.onmessage=null;else c.node.onaudioprocess=null;
-    c.input.disconnect();c.node.disconnect();c.silent.disconnect();c.monitor.disconnect();
+    c.input.disconnect();c.preamp.disconnect();c.node.disconnect();c.silent.disconnect();c.monitor.disconnect();
     if(c===capture)capture=null;
   }
-  return {open,resume,volume,monitorVolume,play,click,pitch,stop,attach,detach,get ctx(){return ctx;}};
+  function detach(c=capture){
+    if(!c)return;
+    if(c!==capture) disconnectCapture(c);
+    releaseInput(c.stream);
+  }
+  return {open,resume,volume,monitorVolume,inputGain,requestInput,releaseInput,play,click,pitch,stop,attach,detach,get ctx(){return ctx;}};
 })();
