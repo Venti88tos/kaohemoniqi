@@ -248,7 +248,6 @@
   function chooseMode(intent){
     if(run)return;
     performanceMode=intent;reviewAt=null;sync();draw();
-    notice(intent==='practice'?'跟唱练习会同时显示标准旋律和你的实唱轨迹。':'背谱考核会隐藏标准旋律，交卷后可以查看对照。');
   }
   function friendly(e){
     if(['NotAllowedError','SecurityError'].includes(e.name))return '麦克风权限未开启。请在浏览器的网站设置中允许麦克风，再点开始。若从聊天软件打开，请改用 Safari 或 Chrome。';
@@ -486,7 +485,8 @@
     }
     else if(s?.kind==='record'){const latest=s.frames.at(-1);cap='第 '+Rehearsal.printed(barAt(now))+' 小节 · '+(latest?.m!=null?'实唱 '+Assessment.noteName(latest.m):'聆听中');}
     else if(s&&!s.loading)cap='第 '+Rehearsal.printed(barAt(now))+' 小节';
-    else cap=reviewing?'唱后对照 · 拖动进度条查看小节':showTarget?'练习模式 · 标准旋律':'考核模式 · 标准旋律已隐藏';
+    else cap=reviewing?'唱后对照 · 拖动进度条查看小节':'';
+    $('plotCaption').hidden=!cap;
     $('plotCaption').textContent=cap;
   }
   function schedulePlayback(s,elapsed,when){
