@@ -30,6 +30,11 @@ globalThis.MicInput = (() => {
     const audio = el('inputProcessing').value === 'raw'
       ? {channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:false}
       : {};
+    // A capture-buffer preference for live monitoring. The OS still controls
+    // the Bluetooth transport and may pick a different latency.
+    if(el('monitorEnabled').checked && navigator.mediaDevices?.getSupportedConstraints?.().latency){
+      audio.latency = {ideal:0.01};
+    }
     if(device) audio.deviceId = {exact:device};
     let stream;
     try{

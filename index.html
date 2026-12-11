@@ -27,7 +27,7 @@
 <section class="controls panel"><p id="micHelp" class="mic-help" hidden></p><div class="prepare-row"><div class="entry-pitch"><span>起唱音</span><button type="button" id="pitchCue" class="pitch-key"><svg><use href="#i-play"></use></svg><strong id="pitchName">—</strong></button><span id="entryInfo"></span></div><label for="countBars">预备拍 <select id="countBars"><option value="1">1 小节</option><option value="2">2 小节</option></select></label></div>
 <div class="headphone-controls">
   <label class="monitor-switch"><input id="monitorEnabled" type="checkbox" role="switch" aria-describedby="monitorHint" aria-controls="monitorLevelField" autocomplete="off">耳机返听</label>
-  <span id="monitorHint">戴上耳机后开启，录唱时可听见自己的声音。</span>
+  <span id="monitorHint">实时听自己的声音建议用有线耳机。用 AirPods 听到延迟时可关闭返听，伴奏、录音和评分照常。</span>
   <div class="monitor-level" id="monitorLevelField" hidden>
     <label for="monitorVolume">返听音量</label>
     <input type="range" id="monitorVolume" min="0" max="200" value="60">
@@ -50,7 +50,7 @@
     </div>
   </details>
 </div>
-<div class="buttons"><button class="primary" id="start"><svg><use href="#i-mic"></use></svg><span>开始考核</span></button><button class="secondary" id="guide" title="弱音小号领奏，其他声部与乐器轻声伴奏"><svg><use href="#i-play"></use></svg><span>听声部示范</span></button><button class="secondary" id="backing"><svg><use href="#i-phone"></use></svg><span>试听伴奏</span></button><button class="secondary" id="markRange" type="button"><svg aria-hidden="true"><use href="#i-book"></use></svg><span>标记所选段</span></button></div><p id="status" role="status" aria-live="polite"></p><details id="soundSettings"><summary><svg><use href="#i-tune"></use></svg>声音设置</summary><div class="soundfields"><label>伴奏与示范音量 <output id="volOut">75%</output><input type="range" id="volume" min="0" max="100" value="75"></label><label>设备延迟补偿（毫秒）<input type="number" id="latency" min="-250" max="700" step="10" value="0"></label></div><p>有线耳机通常更稳定。如果录音整体比伴奏晚，可调高补偿值后再考一次。</p><p class="phone-audio-note">手机录唱时请保持页面打开。锁屏、切换应用或接听电话后，可回到此处重新开始。</p><p id="mixNote"></p></details></section>
+<div class="buttons"><button class="primary" id="start"><svg><use href="#i-mic"></use></svg><span>开始考核</span></button><button class="secondary" id="guide" title="弱音小号领奏，其他声部与乐器轻声伴奏"><svg><use href="#i-play"></use></svg><span>听声部示范</span></button><button class="secondary" id="backing"><svg><use href="#i-phone"></use></svg><span>试听伴奏</span></button><button class="secondary" id="markRange" type="button"><svg aria-hidden="true"><use href="#i-book"></use></svg><span>标记所选段</span></button></div><p id="status" role="status" aria-live="polite"></p><details id="soundSettings"><summary><svg><use href="#i-tune"></use></svg>声音设置</summary><div class="soundfields"><label>伴奏与示范音量 <output id="volOut">75%</output><input type="range" id="volume" min="0" max="100" value="75"></label><label>录音对齐补偿（毫秒）<input type="number" id="latency" min="-250" max="700" step="10" value="0"></label></div><p>如果唱完回听时整段人声比伴奏晚，可调高补偿值后再试。此项用于对齐录音和评分。</p><p class="phone-audio-note">手机录唱时请保持页面打开。锁屏、切换应用或接听电话后，可回到此处重新开始。</p><p id="mixNote"></p></details></section>
 <section id="report" class="report panel" hidden></section>
 </div></section>
 <section class="panel marks-page" id="marksPage" aria-labelledby="marksHeading" hidden>
