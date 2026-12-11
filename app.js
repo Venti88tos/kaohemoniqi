@@ -197,7 +197,7 @@
     $('pitchCue').setAttribute('aria-label',first?'试听起唱音 '+Assessment.noteName(first.m):'本段没有起唱音');
     if(!r.valid)notice('所填小节或遍次无法组成连续的播放区间，请调整起止位置。',true);
     else if(!first)notice(id==='sh'&&r.from>=66?'本段为节奏喊词，可以试听伴奏。':'这个声部在本选段全部休止。可以试听伴奏，或改选含有唱段的小节。');
-    else notice('戴好耳机。先听起唱音，再跟随预备拍进入选段。');
+    else notice('');
     sync();draw();
   }
   function sync(){
@@ -597,6 +597,7 @@
     }else{
       monitorEnabled.disabled=true;
       $('monitorHint').textContent='请刷新页面，加载新版耳机返听。';
+      $('monitorHint').hidden=false;
     }
   }
   $('start').onclick=()=>run?closeRun(true):begin('record');

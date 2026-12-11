@@ -27,7 +27,7 @@
 <section class="controls panel"><p id="micHelp" class="mic-help" hidden></p><div class="prepare-row"><div class="entry-pitch"><span>起唱音</span><button type="button" id="pitchCue" class="pitch-key"><svg><use href="#i-play"></use></svg><strong id="pitchName">—</strong></button><span id="entryInfo"></span></div><label for="countBars">预备拍 <select id="countBars"><option value="1">1 小节</option><option value="2">2 小节</option></select></label></div>
 <div class="headphone-controls">
   <label class="monitor-switch"><input id="monitorEnabled" type="checkbox" role="switch" aria-describedby="monitorHint" aria-controls="monitorLevelField" autocomplete="off">耳机返听</label>
-  <span id="monitorHint">实时听自己的声音建议用有线耳机。用 AirPods 听到延迟时可关闭返听，伴奏、录音和评分照常。</span>
+  <span id="monitorHint" hidden></span>
   <div class="monitor-level" id="monitorLevelField" hidden>
     <label for="monitorVolume">返听音量</label>
     <input type="range" id="monitorVolume" min="0" max="200" value="60">
