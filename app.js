@@ -282,7 +282,6 @@
       let buffer;
       if(kind==='record'){
         notice('麦克风已连接，正在准备所选伴奏…');
-        buffer=await prepare();if(!alive(s))return;
         const tr=stream.getAudioTracks()[0];
         s.delay=clamp((ctx.outputLatency||ctx.baseLatency||0)+(tr.getSettings?.().latency||0),0,.24)+clamp(Number($('latency').value)||0,-250,700)/1000;
         const low=notes.reduce((m,n)=>Math.min(m,n.m),128);
@@ -290,6 +289,7 @@
         s.take=ctx.createBuffer(1,Math.ceil((duration+.10)*s.rate),s.rate);
         const attached=await StudioAudio.attach(stream,(t,data)=>collect(s,t,data),tr.onended,s.abort.signal);
         if(!alive(s)){StudioAudio.detach(attached);return;}
+        buffer=await prepare();if(!alive(s))return;
       }else if(kind!=='mine'){buffer=await prepare();if(!alive(s))return;}
       if(ctx.state!=='running'){await StudioAudio.resume();if(!alive(s))return;}
       const listenOnly=kind==='mine'||Boolean(override);
@@ -510,6 +510,31 @@
   setInterval(activeLoop,65);new ResizeObserver(draw).observe($('plot'));
   $('section').onchange=rangeChanged;$('startBar').oninput=$('endBar').oninput=rangeChanged;
   $('volume').oninput=()=>{$('volOut').textContent=$('volume').value+'%';StudioAudio.volume(Number($('volume').value)/100);};
+  const monitorEnabled=$('monitorEnabled'), monitorVolume=$('monitorVolume');
+  if(monitorEnabled){
+    monitorEnabled.checked=false;
+    try{
+      const stored=localStorage.getItem('hesheng-monitor-volume');
+      if(stored!==null && /^\d{1,3}$/.test(stored) && Number(stored)<=100)monitorVolume.value=stored;
+    }catch{}
+    const updateMonitor=()=>{
+      $('monitorLevelField').hidden=!monitorEnabled.checked;
+      $('monitorOut').textContent=monitorVolume.value+'%';
+      monitorVolume.setAttribute('aria-valuetext',monitorVolume.value+'%');
+      StudioAudio.monitorVolume(monitorEnabled.checked?monitorVolume.valueAsNumber/100:0);
+    };
+    if(typeof StudioAudio.monitorVolume==='function'){
+      updateMonitor();
+      monitorEnabled.onchange=updateMonitor;
+      monitorVolume.oninput=updateMonitor;
+      monitorVolume.onchange=()=>{
+        try{localStorage.setItem('hesheng-monitor-volume',monitorVolume.value);}catch{}
+      };
+    }else{
+      monitorEnabled.disabled=true;
+      $('monitorHint').textContent='请刷新页面，加载新版耳机返听。';
+    }
+  }
   $('start').onclick=()=>run?closeRun(true):begin('record');
   $('guide').onclick=()=>begin('guide');$('backing').onclick=()=>begin('backing');
   $('historyNav').onclick=()=>showPage('history');$('workNav').onclick=()=>showPage('work');

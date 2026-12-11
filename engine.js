@@ -2,6 +2,7 @@
 globalThis.StudioAudio = (() => {
   let ctx, gain, active = [], capture = null;
   let workletReady;
+  let monitorLevel = 0;
   async function resume(){
     if(ctx.state==='running')return ctx;
     let timeout;
@@ -27,6 +28,10 @@ globalThis.StudioAudio = (() => {
     return resume();
   }
   function volume(v){ if(gain) gain.gain.setTargetAtTime(v,ctx.currentTime,.015); }
+  function monitorVolume(level){
+    monitorLevel = Number.isFinite(level) ? Math.max(0, Math.min(1, level)) : 0;
+    if(capture) capture.monitor.gain.setTargetAtTime(monitorLevel, ctx.currentTime, .008);
+  }
   function play(audio,when,start,end,level=1,direct=false){
     if(!audio||end<=start||start>=audio.duration)return;
     const src=ctx.createBufferSource(), fader=ctx.createGain();
@@ -83,8 +88,14 @@ globalThis.StudioAudio = (() => {
       node.onaudioprocess=e=>onChunk(e.playbackTime-e.outputBuffer.duration,new Float32Array(e.inputBuffer.getChannelData(0)));
     }
     const silent=ctx.createGain();silent.gain.value=0;input.connect(node);node.connect(silent);silent.connect(ctx.destination);
+    // Monitor the dry microphone directly. The capture processor and backing
+    // fader have separate paths so neither changes what is recorded or scored.
+    const monitor = ctx.createGain();
+    monitor.gain.value = monitorLevel;
+    input.connect(monitor);
+    monitor.connect(ctx.destination);
     stream.getAudioTracks()[0].onended=onLost;
-    const attached={stream,node,input,silent};
+    const attached={stream,node,input,silent,monitor};
     capture=attached;
     return attached;
   }
@@ -92,8 +103,8 @@ globalThis.StudioAudio = (() => {
     if(!c)return;
     for(const tr of c.stream.getTracks()){tr.onended=null;tr.stop();}
     if(c.node.port)c.node.port.onmessage=null;else c.node.onaudioprocess=null;
-    c.input.disconnect();c.node.disconnect();c.silent.disconnect();
+    c.input.disconnect();c.node.disconnect();c.silent.disconnect();c.monitor.disconnect();
     if(c===capture)capture=null;
   }
-  return {open,resume,volume,play,click,pitch,stop,attach,detach,get ctx(){return ctx;}};
+  return {open,resume,volume,monitorVolume,play,click,pitch,stop,attach,detach,get ctx(){return ctx;}};
 })();

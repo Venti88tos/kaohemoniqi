@@ -120,6 +120,43 @@
   font-size: .9rem;
 }
 .phone-audio-note { display: none }
+.headphone-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: -5px 0 10px;
+  font-size: .9rem;
+}
+.monitor-switch, .monitor-level { display: flex; gap: 8px; align-items: center; min-height: 44px }
+.monitor-switch { cursor: pointer; font-weight: 650; touch-action: manipulation }
+.monitor-switch input {
+  appearance: none;
+  position: relative;
+  width: 36px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid #86998b;
+  border-radius: 12px;
+  background: #e3eae1;
+  cursor: pointer;
+}
+.monitor-switch input::before {
+  position: absolute;
+  content: "";
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #526858;
+}
+.monitor-switch input:checked { background: var(--green); border-color: var(--green) }
+.monitor-switch input:checked::before { transform: translateX(14px); background: white }
+#monitorHint { color: var(--muted); font-size: .85rem }
+.monitor-level { min-width: 0; color: var(--muted) }
+.monitor-level input { width: 110px; min-width: 0; min-height: 44px; margin: 0 }
+.monitor-level output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums }
 @media(max-width:670px) {
   .top-inner, main, footer {
     padding-left: max(12px, env(safe-area-inset-left));
@@ -143,5 +180,9 @@
   .custom select { flex: 1; width: auto }
   .soundfields { gap: 9px 15px }
   .soundfields input[type=range] { min-height: 30px; max-width: 100% }
+  .headphone-controls { gap: 0 10px }
+  #monitorHint { flex: 1; min-width: 9em; line-height: 1.4 }
+  .monitor-level { width: 100% }
+  .monitor-level input { flex: 1 }
   details summary { padding-block: 7px; min-height: 40px }
 }
