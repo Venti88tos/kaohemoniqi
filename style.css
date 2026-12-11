@@ -157,13 +157,7 @@
 .monitor-level { min-width: 0; color: var(--muted) }
 .monitor-level input { width: 110px; min-width: 0; min-height: 44px; margin: 0 }
 .monitor-level output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums }
-.mic-check { margin-bottom: 14px; color: var(--muted); font-size: .89rem }
-.mic-check-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px }
-.mic-check-row meter { flex: 1; min-width: 36px; max-width: 135px; height: 1rem; accent-color: var(--green) }
 .mic-source { overflow-wrap: anywhere; margin-block: 3px }
-#micInputStatus:not(:empty) { margin-block: 5px }
-.mic-input-settings { margin-top: 2px; padding: 0; border: 0 }
-.mic-input-settings summary { display: list-item; padding-block: 4px }
 .mic-input-fields {
   display: grid;
   grid-template-columns: minmax(120px, 2fr) repeat(2, minmax(90px, 1fr));

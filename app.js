@@ -201,7 +201,6 @@
   function sync(){
     const r=sectionRange(),busy=!!run;
     micInput?.sync?.(busy);
-    const testing=Boolean(micInput?.busy);
     const speed=selectedSpeed(),first=reference[0];
     $('practiceSpeedField').hidden=performanceMode!=='practice';
     $('practiceSpeed').disabled=busy||performanceMode!=='practice';
@@ -214,10 +213,10 @@
     $('examMode').disabled=$('practiceMode').disabled=busy;
     $('markRange').disabled=!r.valid||(busy&&(run.loading||!run.epoch||StudioAudio.ctx.currentTime<run.epoch||run.kind==='pitch'));
     $('markRange').querySelector('span').textContent=busy?'标记当前小节':'标记所选段';
-    $('pitchCue').disabled=testing||busy||!reference.length;
-    $('guide').disabled=testing||(busy&&run.kind!=='guide')||!reference.length;
-    $('backing').disabled=testing||(busy&&run.kind!=='backing')||!r.valid;
-    $('start').disabled=testing||(!busy&&(!r.valid||!reference.length));
+    $('pitchCue').disabled=busy||!reference.length;
+    $('guide').disabled=(busy&&run.kind!=='guide')||!reference.length;
+    $('backing').disabled=(busy&&run.kind!=='backing')||!r.valid;
+    $('start').disabled=!busy&&(!r.valid||!reference.length);
     const canSubmit=run?.kind==='record'&&run.epoch&&StudioAudio.ctx.currentTime>run.epoch;
     $('start').innerHTML=icon(busy?'stop':'mic')+'<span>'+(busy?(canSubmit?(run.intent==='practice'?'结束练习':'提前交卷'):run.loading?'取消准备':'停止'):(performanceMode==='practice'?'开始练习':'开始考核'))+'</span>';
     $('guide').innerHTML=icon(run?.kind==='guide'?'stop':'play')+'<span>'+(run?.kind==='guide'?'停止示范':'听声部示范')+'</span>';
@@ -256,7 +255,6 @@
     return e.message||'声音设备未能启动。';
   }
   async function begin(kind,override){
-    if(micInput?.busy)return;
     if(run){closeRun(true);return;}
     let r=override||sectionRange();if(!r.valid)return;
     if(kind==='mine'&&last?.partial){
@@ -331,7 +329,6 @@
   }
   function collect(s,at,data){
     if(!alive(s))return;
-    micInput?.level?.(data);
     if(!s.epoch)return;
     s.micEnd=at+data.length/s.rate;
     const seconds=at-s.epoch-s.delay;
@@ -412,7 +409,7 @@
     });
   }
   function showPage(next){
-    if(run||micInput?.busy)return;
+    if(run)return;
     view=next;
     $('workspace').hidden=next!=='work';$('history').hidden=next!=='history';$('marksPage').hidden=next!=='marks';
     $('pageTitle').textContent={work:'考核模拟器',history:'考核记录',marks:'错段本'}[next];
@@ -627,10 +624,6 @@
   $('pitchCue').onclick=()=>begin('pitch');
   const micHelp=micUnavailable();
   if(micHelp){$('micHelp').textContent=micHelp;$('micHelp').hidden=false;}
-  if(micInput) micInput.init(sync);
-  else if($('testMic')){
-    $('testMic').disabled=true;
-    $('micInputStatus').textContent='请刷新页面加载新版试麦功能。';
-  }
+  if(micInput) micInput.init();
   changeSong('sun');
 })();

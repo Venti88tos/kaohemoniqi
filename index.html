@@ -34,23 +34,14 @@
     <output id="monitorOut" for="monitorVolume">60%</output>
   </div>
 </div>
-<div class="mic-check">
-  <div class="mic-check-row">
-    <button type="button" class="action" id="testMic">试麦 5 秒</button>
-    <label for="micMeter">输入电平</label>
-    <meter id="micMeter" min="0" max="100" value="0">0%</meter>
-  </div>
-  <p class="mic-source">实际输入 · <span id="micSourceLabel">尚未检测</span></p>
-  <p id="micInputStatus" role="status" aria-live="polite"></p>
-  <details class="mic-input-settings"><summary>麦克风输入设置</summary>
-    <div class="mic-input-fields">
+<div class="buttons"><button class="primary" id="start"><svg><use href="#i-mic"></use></svg><span>开始考核</span></button><button class="secondary" id="guide" title="弱音小号领奏，其他声部与乐器轻声伴奏"><svg><use href="#i-play"></use></svg><span>听声部示范</span></button><button class="secondary" id="backing"><svg><use href="#i-phone"></use></svg><span>试听伴奏</span></button><button class="secondary" id="markRange" type="button"><svg aria-hidden="true"><use href="#i-book"></use></svg><span>标记所选段</span></button></div><p id="status" role="status" aria-live="polite"></p><details id="soundSettings"><summary><svg><use href="#i-tune"></use></svg>声音设置</summary>
+<div class="mic-input-fields">
       <label for="inputDevice">输入设备<select id="inputDevice"><option value="" selected>系统默认</option></select></label>
       <label for="inputProcessing">收音方式<select id="inputProcessing"><option value="system" selected>系统处理</option><option value="raw">原声</option></select></label>
       <label for="inputGain">输入增益<select id="inputGain"><option value="1" selected>1 倍</option><option value="2">2 倍</option><option value="4">4 倍</option></select></label>
     </div>
-  </details>
-</div>
-<div class="buttons"><button class="primary" id="start"><svg><use href="#i-mic"></use></svg><span>开始考核</span></button><button class="secondary" id="guide" title="弱音小号领奏，其他声部与乐器轻声伴奏"><svg><use href="#i-play"></use></svg><span>听声部示范</span></button><button class="secondary" id="backing"><svg><use href="#i-phone"></use></svg><span>试听伴奏</span></button><button class="secondary" id="markRange" type="button"><svg aria-hidden="true"><use href="#i-book"></use></svg><span>标记所选段</span></button></div><p id="status" role="status" aria-live="polite"></p><details id="soundSettings"><summary><svg><use href="#i-tune"></use></svg>声音设置</summary><div class="soundfields"><label>伴奏与示范音量 <output id="volOut">75%</output><input type="range" id="volume" min="0" max="100" value="75"></label><label>录音对齐补偿（毫秒）<input type="number" id="latency" min="-250" max="700" step="10" value="0"></label></div><p>如果唱完回听时整段人声比伴奏晚，可调高补偿值后再试。此项用于对齐录音和评分。</p><p class="phone-audio-note">手机录唱时请保持页面打开。锁屏、切换应用或接听电话后，可回到此处重新开始。</p><p id="mixNote"></p></details></section>
+  <p class="mic-source">实际输入 · <span id="micSourceLabel" aria-live="polite">开始录唱后显示</span></p>
+<div class="soundfields"><label>伴奏与示范音量 <output id="volOut">75%</output><input type="range" id="volume" min="0" max="100" value="75"></label><label>录音对齐补偿（毫秒）<input type="number" id="latency" min="-250" max="700" step="10" value="0"></label></div><p>如果唱完回听时整段人声比伴奏晚，可调高补偿值后再试。此项用于对齐录音和评分。</p><p class="phone-audio-note">手机录唱时请保持页面打开。锁屏、切换应用或接听电话后，可回到此处重新开始。</p><p id="mixNote"></p></details></section>
 <section id="report" class="report panel" hidden></section>
 </div></section>
 <section class="panel marks-page" id="marksPage" aria-labelledby="marksHeading" hidden>

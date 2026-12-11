@@ -41,12 +41,12 @@ globalThis.StudioAudio = (() => {
   async function requestInput(audio, signal){
     const cancelled = () => new DOMException('已取消', 'AbortError');
     if(signal?.aborted) throw cancelled();
-    if(inputLease) throw Error('麦克风正在使用中，请先结束当前试麦或录唱。');
+    if(inputLease) throw Error('麦克风正在使用中，请先结束当前录唱。');
     const stream = await navigator.mediaDevices.getUserMedia({audio, video:false});
     if(signal?.aborted || inputLease){
       for(const track of stream.getTracks()) track.stop();
       if(signal?.aborted) throw cancelled();
-      throw Error('麦克风正在使用中，请先结束当前试麦或录唱。');
+      throw Error('麦克风正在使用中，请先结束当前录唱。');
     }
     const lease = {stream, signal, onAbort:() => releaseInput(stream)};
     inputLease = lease;
