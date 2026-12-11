@@ -7,7 +7,7 @@
   const fmt=s=>{const n=Math.max(0,Math.round(s));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');};
   const libraryIds=Object.keys(EXAM_LIST), groups=[...new Set(libraryIds.map(k=>EXAM_LIST[k].group))];
   const micInput = $('inputDevice') && StudioAudio.requestInput && globalThis.MicInput;
-  let id='sun',part='S1',selection='0',run=null,last=null,serial=0,reviewAt=null,view='work',saved=[];
+  let id='sun',part='S1',run=null,last=null,serial=0,reviewAt=null,view='work',saved=[];
   let performanceMode='exam';
   const selectedSpeed=()=>performanceMode==='practice'?Number($('practiceSpeed').value):1;
   let current,reference=[],arrangement={backing:[],muted:[]};
@@ -142,11 +142,12 @@
   }
   function sectionOptions(){
     const k=$('section').value;
-    $('section').innerHTML=EXAM_LIST[id].sections.map((sec,i)=>{
+    const presets=EXAM_LIST[id].sections.map((sec,i)=>{
       const r=Rehearsal.range(song(),sec);
       const rests=r.valid&&!voice().notes.some(n=>n.t+n.d>r.start+.001&&n.t<r.end-.001);
       return '<option value="'+i+'">选段 '+(i+1)+' · '+esc(sec.label)+(rests?'（本声部休止）':'')+'</option>';
-    }).join('')+'<option value="whole">全曲</option><option value="custom">自选小节</option>';
+    }).join('');
+    $('section').innerHTML='<option value="whole">全曲</option>'+presets+'<option value="custom">自选小节</option>';
     if([...$('section').options].some(o=>o.value===k))$('section').value=k;
   }
   function changeSong(k){
@@ -164,7 +165,7 @@
     $('title').textContent=song().title;$('group').textContent=EXAM_LIST[id].group+' ／ '+EXAM_LIST[id].type;
     $('startBar').min=$('endBar').min=Math.min(...song().bars.map(b=>b.b));$('startBar').max=$('endBar').max=maxBar();
     $('startBar').value=song().bars[0].b;$('endBar').value=Math.min(8,maxBar());
-    sectionOptions();$('section').value='0';library(true);rangeChanged();
+    sectionOptions();$('section').value='whole';library(true);rangeChanged();
   }
   function passes(select,b,auto){
     const old=select.value, matches=song().bars.filter(v=>v.b===b);
@@ -175,7 +176,8 @@
   }
   function rangeChanged(){
     $('section').querySelector('option[value="custom"]').textContent='自选小节';
-    selection=$('section').value;$('custom').hidden=selection!=='custom';last=null;reviewAt=null;$('report').hidden=true;
+    const selection=$('section').value;
+    $('custom').hidden=selection!=='custom';last=null;reviewAt=null;$('report').hidden=true;
     let spec;
     if(selection==='whole')spec={whole:true,label:'全曲'};
     else if(selection==='custom'){
