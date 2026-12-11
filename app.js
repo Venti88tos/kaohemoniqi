@@ -525,6 +525,15 @@
       sync();draw();
     }
   };
+  progress.addEventListener('keydown',e=>{
+    const direction={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];
+    if(!direction||progress.disabled)return;
+    const duration=run?.playback?.duration??(last.range.end-last.range.start)/last.speed;
+    if(!(duration>0))return;
+    e.preventDefault();
+    progress.value=clamp(progress.valueAsNumber+direction*(e.shiftKey?5:1)/duration,0,1);
+    progress.oninput();
+  });
   function finishSeek(){
     if(run?.seekPreview!=null)seekPlayback(run,run.seekPreview);
   }
